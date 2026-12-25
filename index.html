@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.9.2</title>
+<title>BERLIN HORDE — Prototype 1.9.3</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.9.2</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.9.3</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">3D Zombie Warfare. Охотники преследуют отряд, танки выдерживают больше попаданий, боссы становятся сильнее.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.9.2 · улучшенное наведение и попадания</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.9.3 · улучшенное наведение и попадания</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -277,23 +277,28 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
   fireAt=performance.now();
   let alive=enemies.filter(e=>!e.dead&&!e.dying);
   if(alive.length&&squad.length){
-   // Every living squad member fires in the same volley.
-   const volleyTargets=alive.slice();
-   squad.forEach(shooter=>{
-    let origin=new THREE.Vector3(shooter.position.x,1.05,shooter.position.z-.65);
-    let e=volleyTargets.slice().sort((a,b)=>a.mesh.position.distanceTo(origin)-b.mesh.position.distanceTo(origin))[0];
-    if(!e)return;
-    shooter.userData.recoil=1;
-    let classDamage=selectedClass==='heavy'?2:selectedClass==='medic'?.8:1;
-    let weaponDamage=selectedWeapon==='smg'?.75:selectedWeapon==='shotgun'?2.15:1.15;
-    if(selectedWeapon==='shotgun'){
-     let targets=volleyTargets.filter(v=>!v.dead&&!v.dying&&Math.abs(v.mesh.position.x-e.mesh.position.x)<2.4&&Math.abs(v.mesh.position.z-e.mesh.position.z)<7).sort((a,b)=>a.mesh.position.distanceTo(origin)-b.mesh.position.distanceTo(origin)).slice(0,5);
-     if(!targets.length)targets=[e];
-     targets.forEach(v=>addBullet(origin.clone(),v,classDamage*weaponDamage/targets.length));
-    }else{
-     addBullet(origin.clone(),e,classDamage*weaponDamage);
-    }
-   });
+   // One shared enemy target for the entire squad volley.
+   const aliveTargets=alive.filter(v=>!v.dead&&!v.dying);
+   if(aliveTargets.length){
+    const squadCenter=new THREE.Vector3();
+    squad.forEach(s=>squadCenter.add(new THREE.Vector3(s.position.x,1.05,s.position.z-.65)));
+    squadCenter.multiplyScalar(1/Math.max(1,squad.length));
+    const sharedTarget=aliveTargets.slice().sort((a,b)=>a.mesh.position.distanceTo(squadCenter)-b.mesh.position.distanceTo(squadCenter))[0];
+    squad.forEach(shooter=>{
+     const origin=new THREE.Vector3(shooter.position.x,1.05,shooter.position.z-.65);
+     shooter.userData.recoil=1;
+     const classDamage=selectedClass==='heavy'?2:selectedClass==='medic'?.8:1;
+     const weaponDamage=selectedWeapon==='smg'?.75:selectedWeapon==='shotgun'?2.15:1.15;
+     if(selectedWeapon==='shotgun'){
+      const spreadTargets=aliveTargets.filter(v=>Math.abs(v.mesh.position.x-sharedTarget.mesh.position.x)<2.4&&Math.abs(v.mesh.position.z-sharedTarget.mesh.position.z)<7).sort((a,b)=>a.mesh.position.distanceTo(origin)-b.mesh.position.distanceTo(origin)).slice(0,5);
+      if(!spreadTargets.length)spreadTargets.push(sharedTarget);
+      spreadTargets.forEach(v=>addBullet(origin.clone(),v,classDamage*weaponDamage/spreadTargets.length));
+     }else{
+      // All soldiers converge their shots on exactly the same enemy.
+      addBullet(origin.clone(),sharedTarget,classDamage*weaponDamage);
+     }
+    });
+   }
   }
  }
  for(let i=bossWarnings.length-1;i>=0;i--){let w=bossWarnings[i];w.life-=dt;let pulse=1+Math.sin((w.max-w.life)*18)*.08;w.mesh.scale.setScalar(pulse);w.mesh.children[0].material.opacity=.12+.14*(w.life/w.max);w.mesh.children[1].material.opacity=.45+.5*(w.life/w.max);if(w.life<=0){scene.remove(w.mesh);bossWarnings.splice(i,1)}}
