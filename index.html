@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.5</title>
+<title>BERLIN HORDE — Prototype 1.6</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,8 +34,8 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.5</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
-<div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">3D аркадный шутер. Собирай отряд, выбирай маршрут и переживи орду.</p>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.6</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">3D Zombie Warfare. Охотники преследуют отряд, танки выдерживают больше попаданий, боссы становятся сильнее.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">КЛАСС ОТРЯДА</div>
@@ -60,7 +60,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.5 · оборона базы и волны орды</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.6 · Zombie Warfare: охотники, танки и усиленные боссы</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -133,9 +133,9 @@ function gate(z,kind,val,x){let g=new THREE.Group();g.position.set(x,0,z);g.scal
  let label=makeText((kind==='plus'?'+':kind==='mult'?'×':'−')+val,color);label.position.set(0,2.8,.02);g.add(label);scene.add(g);gates.push({mesh:g,kind,val,x,done:false})}
 function makeText(t,color){let c=document.createElement('canvas');c.width=256;c.height=128;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.font='bold 68px Arial';ctx.textAlign='center';ctx.fillText(t,128,88);let tex=new THREE.CanvasTexture(c);let m=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.72),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));return m}
 function zombie(x,z,boss=false){
- let roll=Math.random(),type=boss?'boss':(roll<.34?'runner':roll<.68?'brute':'walker');
+ let roll=Math.random(),type=boss?'boss':(roll<.24?'runner':roll<.46?'hunter':roll<.68?'brute':roll<.84?'tank':'walker');
  let g=new THREE.Group();
- let palette={runner:{skin:0xa2b77a,cloth:0x493d32,accent:0xb8c56d,hp:2+level,speed:10.8},walker:{skin:0x8ca36d,cloth:0x3e5140,accent:0x587a4a,hp:3+level,speed:7.8},brute:{skin:0x77865a,cloth:0x292f2b,accent:0x69745a,hp:8+level*2,speed:5.7},boss:{skin:0xa35a4d,cloth:0x29212e,accent:0x4c2637,hp:34+level*7,speed:4.7}}[type];
+ let palette={runner:{skin:0xa2b77a,cloth:0x493d32,accent:0xb8c56d,hp:2+level,speed:11.4},hunter:{skin:0x9bba9b,cloth:0x273b4b,accent:0x42a6a0,hp:5+level,speed:9.6},walker:{skin:0x8ca36d,cloth:0x3e5140,accent:0x587a4a,hp:3+level,speed:7.8},brute:{skin:0x77865a,cloth:0x292f2b,accent:0x69745a,hp:8+level*2,speed:5.7},tank:{skin:0x7d8170,cloth:0x343b3c,accent:0x8c6b4d,hp:15+level*3,speed:4.4},boss:{skin:0xa35a4d,cloth:0x29212e,accent:0x4c2637,hp:42+level*9,speed:4.9}}[type];
  let scale=type==='boss'?1.9:type==='brute'?1.32:type==='runner'?.82:1;g.scale.setScalar(scale);
  let green=mat(palette.accent),torn=mat(palette.cloth),skin=mat(palette.skin),dark=mat(0x25231f);
  function oval(parent,color,pos,size){let m=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),color);m.position.set(...pos);m.scale.set(...size);m.castShadow=true;parent.add(m);return m}
@@ -157,7 +157,7 @@ function zombie(x,z,boss=false){
   oval(g,mat(type==='boss'?0xffd24a:0xff392d),[side*.09,1.43,-.22],[.025,.027,.018]);
  }
  oval(g,dark,[0,1.34,-.185],[.09,.025,.025]);
- if(type==='brute'||boss){
+ if(type==='brute'||type==='tank'||boss){
   oval(g,mat(type==='boss'?0x8d2832:0x59645b),[0,1.02,-.20],[.40,.20,.09]);
   for(let side of [-1,1]) oval(g,mat(0x9b9b8a),[side*.25,1.07,-.24],[.08,.12,.06]);
  }
@@ -170,7 +170,7 @@ function zombie(x,z,boss=false){
 }
 function wave(){let n=5+level*2;for(let i=0;i<n;i++)zombie((Math.random()-.5)*5,-20-Math.random()*20);
  if(level%3===0){zombie(0,-39,true);document.querySelector('#hint').textContent='БОСС ВПЕРЕДИ — СОСРЕДОТОЧЬ ОГОНЬ!'}
- else document.querySelector('#hint').textContent='ОРДА ОБНОВЛЕНА: бегуны быстрые, громилы крепкие — выбирай цель!'}
+ else document.querySelector('#hint').textContent='НОВАЯ ОРДА: охотники преследуют отряд, танки почти неостановимы!'}
 
 function addBurst(pos,color=0xff6a45,power=1,amount=9){
  for(let i=0;i<amount;i++){
@@ -226,14 +226,16 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
    return;
   }
   e.mesh.position.z+=dt*e.speed;
-  let stride=Math.sin(worldZ*(e.type==='runner'?4.4:2.8)+e.phase);
+  // Hunters actively track the player's lane; tanks hold a heavy, steady advance.
+  if(e.type==='hunter'){let chase=THREE.MathUtils.clamp(targetX-e.mesh.position.x,-1,1);e.mesh.position.x+=chase*dt*2.7}else if(e.type==='tank'){e.mesh.position.x+=Math.sin(worldZ*.35+e.phase)*dt*.22}
+  let stride=Math.sin(worldZ*(e.type==='runner'?4.4:e.type==='hunter'?4.9:2.8)+e.phase);
   e.mesh.position.y=Math.sin(worldZ*2+e.phase)*.045;
   e.mesh.rotation.y=Math.sin(worldZ*.8+e.phase)*.1;
   e.mesh.rotation.x=(e.type==='runner'?.10:.18)+Math.sin(worldZ*1.7+e.phase)*.035;
   e.legs.forEach((p,j)=>p.rotation.x=stride*(j?-.62:.62));
   e.arms.forEach((p,j)=>p.rotation.x=-.25+stride*(j?-.42:.42)+(e.type==='brute'||e.boss?-.22:0));
   e.head.rotation.x=Math.sin(worldZ*2.2+e.phase)*.07;
-  if(e.mesh.position.z>4){e.dead=true;scene.remove(e.mesh);let hit=e.boss?38:e.type==='brute'?20:e.type==='runner'?8:12;baseHP=Math.max(0,baseHP-hit);breaches++;addBurst(new THREE.Vector3(0,.35,4),0xff514d,.8,10);updateBase();if(baseHP<=0){end();return}refresh()}
+  if(e.mesh.position.z>4){e.dead=true;scene.remove(e.mesh);let hit=e.boss?42:e.type==='tank'?26:e.type==='brute'?20:e.type==='hunter'?15:e.type==='runner'?8:12;baseHP=Math.max(0,baseHP-hit);breaches++;addBurst(new THREE.Vector3(0,.35,4),0xff514d,.8,10);updateBase();if(baseHP<=0){end();return}refresh()}
  });
  // Squad fires visible projectiles at the nearest enemy.
  if(performance.now()-fireAt>(selectedWeapon==='smg'?280:520)*(selectedClass==='heavy'?1.45:1)/Math.max(1,damage)){fireAt=performance.now();let alive=enemies.filter(e=>!e.dead&&!e.dying);if(alive.length&&squad.length){let e=alive[0];let shooter=squad[Math.floor(Math.random()*squad.length)];shooter.userData.recoil=1;let origin=new THREE.Vector3(shooter.position.x,1.05,shooter.position.z-.65);addBullet(origin,e.mesh.position.clone().add(new THREE.Vector3(0,1,0)));let classDamage=selectedClass==='heavy'?2:selectedClass==='medic'?.8:1;let weaponDamage=selectedWeapon==='smg'?.75:1.15;e.hp-=damage*classDamage*weaponDamage;if(e.hp<=0&&!e.dying){e.dying=true;e.deathTime=e.boss?.72:.48;let p=e.mesh.position.clone();p.y+=.9;addBurst(p,e.boss?0xffb52e:0xd94a3f,e.boss?2.2:1.15,e.boss?24:13);coins+=e.boss?60:5;saveData.wallet+=e.boss?60:5;refresh();updateCollection()}}}
