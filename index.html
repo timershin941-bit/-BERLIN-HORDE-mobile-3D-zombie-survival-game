@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.14</title>
+<title>BERLIN HORDE — Prototype 1.15</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.14</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.15</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.14 · парные ворота с выбором награды</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.15 · подсветка выбора и эффекты наград</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -132,7 +132,7 @@ function gate(z,kind,val,x){let g=new THREE.Group();g.position.set(x,0,z);g.scal
  function frame(w,h,d,c,px,py,pz){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(px,py,pz);m.castShadow=true;g.add(m)}
  frame(.15,2.55,.22,color,-1.0,1.275,0);frame(.15,2.55,.22,color,1.0,1.275,0);frame(2.15,.15,.22,color,0,2.55,0);
  let glow=new THREE.Mesh(new THREE.PlaneGeometry(1.95,2.15),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.13,side:THREE.DoubleSide}));glow.position.y=1.35;g.add(glow);
- let label=makeText((kind==='plus'?'+':kind==='mult'?'×':'−')+val,color);label.position.set(0,2.8,.02);g.add(label);scene.add(g);gates.push({mesh:g,kind,val,x,done:false})}
+ let label=makeText((kind==='plus'?'+':kind==='mult'?'×':'−')+val,color);label.position.set(0,2.8,.02);g.add(label);scene.add(g);gates.push({mesh:g,glow,kind,val,x,done:false})}
 function makeText(t,color){let c=document.createElement('canvas');c.width=256;c.height=128;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.font='bold 68px Arial';ctx.textAlign='center';ctx.fillText(t,128,88);let tex=new THREE.CanvasTexture(c);let m=new THREE.Mesh(new THREE.PlaneGeometry(1.45,.72),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));return m}
 function zombie(x,z,boss=false){
  let roll=Math.random(),type=boss?'boss':(roll<.24?'runner':roll<.46?'hunter':roll<.68?'brute':roll<.84?'tank':'walker');
@@ -270,7 +270,28 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
  worldZ+=dt*8;camera.position.x+=(targetX*.18-camera.position.x)*dt*2;camera.lookAt(camera.position.x*.3,1,-7);
  squad.forEach((s,i)=>{let row=Math.floor(i/5),col=i%5,cols=Math.min(5,squad.length-row*5);let formationX=targetX+(col-(cols-1)/2)*.86;s.position.x+=(formationX-s.position.x)*dt*5;s.position.z=4+row*.92+Math.sin(worldZ*.8+i)*.04;
   let swing=Math.sin(worldZ*2.7+s.userData.phase)*.55;s.userData.legs.forEach((p,j)=>p.rotation.x=swing*(j?-.9:1));s.userData.arms.forEach((p,j)=>p.rotation.x=-.72+swing*(j?-.16:.16));s.userData.recoil=Math.max(0,s.userData.recoil-dt*5);s.userData.gun.position.z=-.36+s.userData.recoil*.09;});
- gates.forEach(g=>{g.mesh.position.z+=dt*8;if(!g.done&&g.mesh.position.z>4){g.done=true;if(Math.abs(targetX-g.x)<1.15){if(g.kind==='plus'){for(let i=0;i<g.val;i++)soldier(0);count+=g.val}else if(g.kind==='mult'){let add=Math.min(35,count*(g.val-1));for(let i=0;i<add;i++)soldier(0);count+=add}else{count=Math.max(1,count-g.val);while(squad.length>count)scene.remove(squad.pop())}updateSquad();refresh()}}});
+ gates.forEach(g=>{
+  g.mesh.position.z+=dt*8;
+  const laneSelected=Math.abs(targetX-g.x)<1.15;
+  if(!g.done&&g.mesh.position.z<2&&g.mesh.position.z>-10){
+   g.glow.material.opacity=laneSelected?.34:.10;
+   g.glow.scale.setScalar(laneSelected?1.06:1);
+  }
+  if(!g.done&&g.mesh.position.z>4){
+   g.done=true;
+   if(laneSelected){
+    const before=count;
+    if(g.kind==='plus'){for(let i=0;i<g.val;i++)soldier(0);count+=g.val}
+    else if(g.kind==='mult'){let add=Math.min(35,count*(g.val-1));for(let i=0;i<add;i++)soldier(0);count+=add}
+    else{count=Math.max(1,count-g.val);while(squad.length>count)scene.remove(squad.pop())}
+    updateSquad();refresh();
+    const rewardColor=g.kind==='mult'?0x55b7ff:g.kind==='plus'?0x4df0a0:0xff5964;
+    addBurst(new THREE.Vector3(g.x,1.1,3.8),rewardColor,1.05,16);
+    const symbol=g.kind==='mult'?'×':g.kind==='plus'?'+':'−';
+    document.querySelector('#hint').textContent='ОТРЯД: '+before+' → '+count+'  ('+symbol+g.val+')';
+   }
+  }
+ });
  enemies.forEach(e=>{
   if(e.dead)return;
   if(e.dying){
