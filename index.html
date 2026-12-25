@@ -293,7 +293,7 @@ document.querySelectorAll('[data-map]').forEach(btn=>btn.onclick=()=>{selectedMa
 document.querySelectorAll('[data-skin]').forEach(btn=>btn.onclick=()=>{selectedSkin=btn.dataset.skin;document.querySelectorAll('[data-skin]').forEach(b=>b.classList.toggle('active',b===btn))});
 function saveProgress(){try{localStorage.setItem('berlinHordeSave',JSON.stringify(saveData))}catch(e){}}
 function updateCollection(){document.querySelector('#saveInfo').textContent=`Рекорд: уровень ${saveData.best} · Монеты: ${saveData.wallet}`}
-document.querySelector('#classInfo').textContent='Тяжёлый боец открыт! Теперь его можно выбрать.'};
+
 
 document.querySelectorAll('[data-weapon]').forEach(btn=>btn.onclick=()=>{selectedWeapon=btn.dataset.weapon;document.querySelectorAll('[data-weapon]').forEach(b=>b.classList.toggle('active',b===btn));squad.forEach(s=>equipSoldierWeapon(s,selectedWeapon))});
 
