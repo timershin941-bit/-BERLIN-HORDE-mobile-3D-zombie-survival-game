@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.16</title>
+<title>BERLIN HORDE — Prototype 1.17</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.16</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.17</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.16 · новые типы волн и строй отряда</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.17 · серия убийств и бонусы за комбо</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -84,7 +84,7 @@ for(let z=8;z>-145;z-=7){for(let side of [-1,1]){
 function addCityBuildings(){for(let z=8;z>-145;z-=13)for(let side of [-1,1]){let w=2.5+Math.random()*2.5,h=3+Math.random()*5;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,3),mat(0x59616a));b.position.set(side*(9+Math.random()*2),h/2,z-Math.random()*5);scene.add(b);for(let yy=1;yy<h-.5;yy+=1.2)for(let xx=-w/2+.4;xx<w/2-.2;xx+=.8){let win=new THREE.Mesh(new THREE.BoxGeometry(.35,.45,.04),mat(0x9d8b63));win.position.set(b.position.x+xx,yy,b.position.z-1.52);scene.add(win)}}}
 // City buildings are added after menu choices are initialized.
 function box(w,h,d,color,x,y,z){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m}
-let squad=[],enemies=[],gates=[],bullets=[],effects=[],bossWarnings=[],count=1,coins=0,level=1,damage=1,run=false,worldZ=0,lastSpawn=0,gateAt=0,fireAt=0,gameOver=false,baseHP=100,breaches=0;
+let squad=[],enemies=[],gates=[],bullets=[],effects=[],bossWarnings=[],count=1,coins=0,level=1,damage=1,run=false,worldZ=0,lastSpawn=0,gateAt=0,fireAt=0,gameOver=false,baseHP=100,breaches=0,kills=0,combo=0,comboTimer=0;
 let lockedTarget=null,targetMarker=null;
 let selectedMap='forest',selectedSkin='blue',selectedClass='rifle',selectedWeapon='rifle';
 if(selectedMap==='city')addCityBuildings();let saveData={best:1,total:0,wallet:0,unlocked:['rifle']};try{saveData={...saveData,...JSON.parse(localStorage.getItem('berlinHordeSave')||'{}')};if(!Array.isArray(saveData.unlocked))saveData.unlocked=['rifle'];if(!saveData.unlocked.includes('rifle'))saveData.unlocked.push('rifle')}catch(e){}
@@ -244,13 +244,20 @@ function damageEnemy(v,amount){
   v.dying=true;v.deathTime=v.boss?.72:.48;
   let p=v.mesh.position.clone();p.y+=.9;
   addBurst(p,v.boss?0xffb52e:0xc9253b,v.boss?2.5:1.45,v.boss?30:18);
-  coins+=v.boss?60:5;saveData.wallet+=v.boss?60:5;refresh();updateCollection();
+  kills++;
+  combo=comboTimer>0?combo+1:1;
+  comboTimer=3.2;
+  const comboBonus=combo>=5?Math.min(25,Math.floor(combo/5)*5):0;
+  const reward=(v.boss?60:5)+comboBonus;
+  coins+=reward;saveData.wallet+=reward;
+  if(combo>=3)document.querySelector('#hint').textContent=combo+' УБИЙСТВА ПОДРЯД!'+(comboBonus?' БОНУС +'+comboBonus+' МОНЕТ':'');
+  refresh();updateCollection();
  }
 }
 
 function updateBase(){let pct=Math.max(0,baseHP);document.querySelector('#basefill').style.width=pct+'%';document.querySelector('#baselabel').textContent=`БАЗА: ${pct}% · ПРОРЫВЫ: ${breaches}`;document.querySelector('#basefill').style.background=pct<30?'#ef4444':pct<60?'#e7a33b':'linear-gradient(90deg,#35c979,#a7dc54)'}
-function refresh(){if(level>=3&&!saveData.unlocked.includes('medic'))saveData.unlocked.push('medic');saveData.best=Math.max(saveData.best,level);saveData.total=Math.max(saveData.total,coins);saveProgress();stats.innerHTML=`ОТРЯД: ${count}<br>МОНЕТЫ: ${coins}<br>ВОЛНА: ${level}`;document.querySelector('#upgrade').textContent=`УРОН · ${25*level}`;document.querySelector('#recruit').textContent=`ОТРЯД · ${40*level}`;updateCollection()}
-function reset(){if(targetMarker&&targetMarker.parent)targetMarker.parent.remove(targetMarker);targetMarker=null;lockedTarget=null;squad.forEach(s=>scene.remove(s));squad=[];enemies.forEach(e=>scene.remove(e.mesh));enemies=[];gates.forEach(g=>scene.remove(g.mesh));gates=[];bossWarnings.forEach(w=>scene.remove(w.mesh));bossWarnings=[];bullets.forEach(b=>scene.remove(b.mesh));bullets=[];effects.forEach(f=>scene.remove(f.mesh));effects=[];count=1;coins=0;level=1;damage=1;worldZ=0;gameOver=false;baseHP=100;breaches=0;updateBase(); soldier(0,4,selectedClass);updateSquad();
+function refresh(){if(level>=3&&!saveData.unlocked.includes('medic'))saveData.unlocked.push('medic');saveData.best=Math.max(saveData.best,level);saveData.total=Math.max(saveData.total,coins);saveProgress();stats.innerHTML=`ОТРЯД: ${count}<br>МОНЕТЫ: ${coins}<br>ВОЛНА: ${level}<br>УБИЙСТВА: ${kills}`;document.querySelector('#upgrade').textContent=`УРОН · ${25*level}`;document.querySelector('#recruit').textContent=`ОТРЯД · ${40*level}`;updateCollection()}
+function reset(){if(targetMarker&&targetMarker.parent)targetMarker.parent.remove(targetMarker);targetMarker=null;lockedTarget=null;squad.forEach(s=>scene.remove(s));squad=[];enemies.forEach(e=>scene.remove(e.mesh));enemies=[];gates.forEach(g=>scene.remove(g.mesh));gates=[];bossWarnings.forEach(w=>scene.remove(w.mesh));bossWarnings=[];bullets.forEach(b=>scene.remove(b.mesh));bullets=[];effects.forEach(f=>scene.remove(f.mesh));effects=[];count=1;coins=0;level=1;damage=1;worldZ=0;gameOver=false;baseHP=100;breaches=0;kills=0;combo=0;comboTimer=0;updateBase(); soldier(0,4,selectedClass);updateSquad();
  // 11 spaced checkpoints, each with two gates: choose one of two rewards.
  const gatePlan=[];
  for(let i=0;i<11;i++){
@@ -290,6 +297,7 @@ document.querySelector('#recruit').onclick=()=>{if(coins>=40*level){coins-=40*le
 let clock=new THREE.Clock();
 function end(){run=false;gameOver=true;overlay.style.display='flex';overlay.querySelector('h1').textContent='ЗАБЕГ ОКОНЧЕН';overlay.querySelector('p').textContent=`Ты прошёл уровень ${level} и собрал ${coins} монет. Улучшай отряд и попробуй снова.`;document.querySelector('#start').textContent='ЕЩЁ ОДИН ЗАБЕГ';document.querySelector('#menuDesc').textContent=`База выдержала ${breaches} прорывов. Пройден уровень ${level}; заработано ${coins} монет.`;saveData.best=Math.max(saveData.best,level);saveData.total+=coins;try{localStorage.setItem('berlinHordeSave',JSON.stringify(saveData))}catch(e){}}
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(run){
+ if(comboTimer>0){comboTimer-=dt;if(comboTimer<=0)combo=0}
  worldZ+=dt*8;camera.position.x+=(targetX*.18-camera.position.x)*dt*2;camera.lookAt(camera.position.x*.3,1,-7);
  squad.forEach((s,i)=>{let row=Math.floor(i/5),col=i%5,cols=Math.min(5,squad.length-row*5);let formationX=targetX+(col-(cols-1)/2)*.86;s.position.x+=(formationX-s.position.x)*dt*5;s.position.z=4+row*.92+Math.sin(worldZ*.8+i)*.04;
   let swing=Math.sin(worldZ*2.7+s.userData.phase)*.55;s.userData.legs.forEach((p,j)=>p.rotation.x=swing*(j?-.9:1));s.userData.arms.forEach((p,j)=>p.rotation.x=-.72+swing*(j?-.16:.16));s.userData.recoil=Math.max(0,s.userData.recoil-dt*5);s.userData.gun.position.z=-.36+s.userData.recoil*.09;});
