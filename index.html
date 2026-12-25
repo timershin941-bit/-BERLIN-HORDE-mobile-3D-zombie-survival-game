@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.17</title>
+<title>BERLIN HORDE — Prototype 1.18</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.17</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.18</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.17 · серия убийств и бонусы за комбо</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.18 · всплывающие цифры урона</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -233,9 +233,22 @@ function addBullet(from,target,hitDamage=1){
  flash.position.copy(from);scene.add(flash);effects.push({mesh:flash,vel:new THREE.Vector3(0,0,0),life:.075,max:.075});
  addBurst(from,0xffd45c,.25,2);
 }
+function addDamageNumber(pos,amount,boss=false){
+ const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+ const ctx=canvas.getContext('2d');
+ ctx.font='900 72px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.lineWidth=10;ctx.strokeStyle='#17202b';ctx.strokeText('-'+(Number.isInteger(amount)?amount:amount.toFixed(1)),128,64);
+ ctx.fillStyle=boss?'#ffd166':'#ffffff';ctx.fillText('-'+(Number.isInteger(amount)?amount:amount.toFixed(1)),128,64);
+ const texture=new THREE.CanvasTexture(canvas);
+ const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthTest:false});
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(.82,.41),material);
+ mesh.position.copy(pos);mesh.position.y+=1.75;mesh.renderOrder=12;scene.add(mesh);
+ effects.push({mesh,vel:new THREE.Vector3((Math.random()-.5)*.35,1.7,0),life:.62,max:.62});
+}
 function damageEnemy(v,amount){
  if(!v||v.dead||v.dying)return;
  v.hp-=amount;
+ addDamageNumber(v.mesh.position.clone(),amount,v.boss);
  let hpPct=THREE.MathUtils.clamp(v.hp/v.maxHp,0,1);
  v.healthFill.scale.x=hpPct;
  v.healthFill.position.x=-(v.barW-.025)*(1-hpPct)/2;
