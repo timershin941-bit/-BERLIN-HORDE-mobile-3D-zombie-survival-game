@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.20</title>
+<title>BERLIN HORDE — Prototype 1.21</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.20</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.21</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.20 · модели оружия отряда</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.21 · заметные модели оружия</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -120,26 +120,37 @@ function soldier(x,z=4,unitClass=selectedClass){
   arms.push(armPivot);
  }
  // Weapon model is rebuilt to match the currently equipped weapon.
- let gun=new THREE.Group();gun.position.set(.17,.91,-.36);g.add(gun);
+ let gun=new THREE.Group();gun.position.set(.25,.98,.19);g.add(gun);
  g.scale.setScalar(.78);g.position.set(x,0,z);g.userData={legs,arms,gun,phase:Math.random()*6,unitClass,recoil:0};equipSoldierWeapon(g,selectedWeapon);scene.add(g);squad.push(g)
 }
 function equipSoldierWeapon(s,weapon){
  const gun=s.userData.gun;
- while(gun.children.length){const part=gun.children.pop();part.parent=null;if(part.geometry)part.geometry.dispose();if(part.material){if(Array.isArray(part.material))part.material.forEach(m=>m.dispose());else part.material.dispose()}}
- const dark=mat(0x18232e),metal=mat(0x8795a1),accent=mat(weapon==='shotgun'?0xb77b35:weapon==='smg'?0x4c9a9a:0x536273);
+ while(gun.children.length){const part=gun.children[0];gun.remove(part);if(part.geometry)part.geometry.dispose();if(part.material){if(Array.isArray(part.material))part.material.forEach(m=>m.dispose());else part.material.dispose()}}
+ const dark=mat(0x111923),metal=mat(0xaebbc7),accent=mat(weapon==='shotgun'?0xd18a36:weapon==='smg'?0x31a6a0:0x527fb0);
  const heavy=s.userData.unitClass==='heavy';
- const length=weapon==='smg'?.34:weapon==='shotgun'?.68:.52;
- const width=weapon==='shotgun'?.17:heavy?.16:.13;
- const receiver=new THREE.Mesh(new THREE.BoxGeometry(width,.11,length),dark);gun.add(receiver);
- const barrel=new THREE.Mesh(new THREE.CylinderGeometry(weapon==='shotgun'?.045:.027,weapon==='shotgun'?.045:.027,weapon==='shotgun'?.34:.24,12),metal);
- barrel.rotation.x=Math.PI/2;barrel.position.set(0,.005,-length*.5-.12);gun.add(barrel);
- const stock=new THREE.Mesh(new THREE.BoxGeometry(.11,.12,weapon==='smg'?.10:.17),dark);stock.position.z=length*.48;gun.add(stock);
- const magazine=new THREE.Mesh(new THREE.BoxGeometry(.075,weapon==='shotgun'?.19:.16,.10),accent);
- magazine.position.set(0,-.12,-.015);magazine.rotation.x=-.12;gun.add(magazine);
+ // All weapons sit on the camera-facing side of the soldier so the silhouette is not hidden by the torso.
+ const receiverLength=weapon==='smg'?.38:weapon==='shotgun'?.72:.58;
+ const receiverWidth=weapon==='shotgun'?.19:heavy?.17:.14;
+ const body=new THREE.Mesh(new THREE.BoxGeometry(receiverWidth,.13,receiverLength),dark);
+ body.position.set(.02,0,-.04);gun.add(body);
+ const barrelLength=weapon==='shotgun'?.43:weapon==='smg'?.19:.31;
+ const barrelRadius=weapon==='shotgun'?.052:.032;
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(barrelRadius,barrelRadius,barrelLength,12),metal);
+ barrel.rotation.x=Math.PI/2;barrel.position.set(.02,.015,-receiverLength*.5-barrelLength*.5+.02);gun.add(barrel);
+ const muzzle=new THREE.Mesh(new THREE.CylinderGeometry(barrelRadius*1.35,barrelRadius*1.35,.075,12),accent);
+ muzzle.rotation.x=Math.PI/2;muzzle.position.set(.02,.015,-receiverLength*.5-barrelLength+.02);gun.add(muzzle);
+ const stock=new THREE.Mesh(new THREE.BoxGeometry(.12,.14,weapon==='smg'?.13:.22),dark);
+ stock.position.set(.02,-.015,receiverLength*.5+.08);gun.add(stock);
+ const magazine=new THREE.Mesh(new THREE.BoxGeometry(.10,weapon==='shotgun'?.22:.19,.13),accent);
+ magazine.position.set(.02,-.145,-.035);magazine.rotation.x=-.12;gun.add(magazine);
  if(weapon==='shotgun'){
-  const pump=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.19),accent);pump.position.set(0,-.055,-.19);gun.add(pump);
+  const pump=new THREE.Mesh(new THREE.BoxGeometry(.17,.11,.24),accent);pump.position.set(.02,-.07,-.19);gun.add(pump);
+  const secondBarrel=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.39,10),metal);secondBarrel.rotation.x=Math.PI/2;secondBarrel.position.set(.105,.025,-.31);gun.add(secondBarrel);
  }else if(weapon==='smg'){
-  const sight=new THREE.Mesh(new THREE.BoxGeometry(.07,.045,.07),metal);sight.position.set(0,.075,-.02);gun.add(sight);
+  const sight=new THREE.Mesh(new THREE.BoxGeometry(.09,.065,.09),accent);sight.position.set(.02,.105,-.035);gun.add(sight);
+  const grip=new THREE.Mesh(new THREE.BoxGeometry(.10,.18,.11),dark);grip.position.set(.02,-.14,.11);gun.add(grip);
+ }else{
+  const sight=new THREE.Mesh(new THREE.BoxGeometry(.075,.07,.12),accent);sight.position.set(.02,.105,-.04);gun.add(sight);
  }
 }
 function updateSquad(){
