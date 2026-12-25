@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.11</title>
+<title>BERLIN HORDE — Prototype 1.12</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.11</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.12</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.11 · трассеры, вспышки и эффекты попаданий</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.12 · новые ворота и уменьшенные бойцы</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -124,7 +124,7 @@ function soldier(x,z=4,unitClass=selectedClass){
  let receiver=new THREE.Mesh(new THREE.BoxGeometry(unitClass==='heavy'?.18:.13,.105,selectedWeapon==='smg'?.38:.52),dark);gun.add(receiver);
  let barrel=limb(gun,mat(0x8795a1),.027,.027,.24,[0,.005,-.36],[Math.PI/2,0,0]);
  let stock=new THREE.Mesh(new THREE.BoxGeometry(.11,.12,.16),dark);stock.position.z=.29;gun.add(stock);
- g.position.set(x,0,z);g.userData={legs,arms,gun,phase:Math.random()*6,unitClass,recoil:0};scene.add(g);squad.push(g)
+ g.scale.setScalar(.78);g.position.set(x,0,z);g.userData={legs,arms,gun,phase:Math.random()*6,unitClass,recoil:0};scene.add(g);squad.push(g)
 }
 function updateSquad(){let n=squad.length; squad.forEach((s,i)=>{let row=Math.floor(i/5),col=i%5;let cols=Math.min(5,n-row*5);s.position.x=(col-(cols-1)/2)*.86;s.position.z=4+row*.92})}
 soldier(0,4,selectedClass);
@@ -230,11 +230,12 @@ function refresh(){if(level>=3&&!saveData.unlocked.includes('medic'))saveData.un
 function reset(){if(targetMarker&&targetMarker.parent)targetMarker.parent.remove(targetMarker);targetMarker=null;lockedTarget=null;squad.forEach(s=>scene.remove(s));squad=[];enemies.forEach(e=>scene.remove(e.mesh));enemies=[];gates.forEach(g=>scene.remove(g.mesh));gates=[];bossWarnings.forEach(w=>scene.remove(w.mesh));bossWarnings=[];bullets.forEach(b=>scene.remove(b.mesh));bullets=[];effects.forEach(f=>scene.remove(f.mesh));effects=[];count=1;coins=0;level=1;damage=1;worldZ=0;gameOver=false;baseHP=100;breaches=0;updateBase(); soldier(0,4,selectedClass);updateSquad();
  // More recruitment gates, shuffled into an unpredictable sequence and lane.
  const gatePlan=[];
- for(let i=0;i<15;i++){
-  const isMultiplier=Math.random()<.7;
+ for(let i=0;i<22;i++){
+  const isMultiplier=Math.random()<.78;
   const kind=isMultiplier?'mult':'plus';
-  const val=isMultiplier?(Math.random()<.72?2:3):[2,3,4,5,6][Math.floor(Math.random()*5)];
-  gatePlan.push({kind,val,x:Math.random()<.5?-1.85:1.85,z:-13-i*10.5});
+  const val=isMultiplier?[2,2,3,3,4][Math.floor(Math.random()*5)]:[2,3,4,5,6,8][Math.floor(Math.random()*6)];
+  // Alternate is deliberately avoided: each gate gets its own random lane.
+  gatePlan.push({kind,val,x:Math.random()<.5?-1.85:1.85,z:-12-i*8.8});
  }
  for(const item of gatePlan)gate(item.z,item.kind,item.val,item.x);
  wave();refresh()}
