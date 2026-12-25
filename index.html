@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.19</title>
+<title>BERLIN HORDE — Prototype 1.20</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.19</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.20</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -61,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.19 · оружейные ворота</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.20 · модели оружия отряда</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -119,12 +119,28 @@ function soldier(x,z=4,unitClass=selectedClass){
   ellipsoid(armPivot,gear,[0,-.12,-.015],[.12,.13,.12]);
   arms.push(armPivot);
  }
- // Weapon with rounded receiver, barrel and stock.
+ // Weapon model is rebuilt to match the currently equipped weapon.
  let gun=new THREE.Group();gun.position.set(.17,.91,-.36);g.add(gun);
- let receiver=new THREE.Mesh(new THREE.BoxGeometry(unitClass==='heavy'?.18:.13,.105,selectedWeapon==='smg'?.38:.52),dark);gun.add(receiver);
- let barrel=limb(gun,mat(0x8795a1),.027,.027,.24,[0,.005,-.36],[Math.PI/2,0,0]);
- let stock=new THREE.Mesh(new THREE.BoxGeometry(.11,.12,.16),dark);stock.position.z=.29;gun.add(stock);
- g.scale.setScalar(.78);g.position.set(x,0,z);g.userData={legs,arms,gun,phase:Math.random()*6,unitClass,recoil:0};scene.add(g);squad.push(g)
+ g.scale.setScalar(.78);g.position.set(x,0,z);g.userData={legs,arms,gun,phase:Math.random()*6,unitClass,recoil:0};equipSoldierWeapon(g,selectedWeapon);scene.add(g);squad.push(g)
+}
+function equipSoldierWeapon(s,weapon){
+ const gun=s.userData.gun;
+ while(gun.children.length){const part=gun.children.pop();part.parent=null;if(part.geometry)part.geometry.dispose();if(part.material){if(Array.isArray(part.material))part.material.forEach(m=>m.dispose());else part.material.dispose()}}
+ const dark=mat(0x18232e),metal=mat(0x8795a1),accent=mat(weapon==='shotgun'?0xb77b35:weapon==='smg'?0x4c9a9a:0x536273);
+ const heavy=s.userData.unitClass==='heavy';
+ const length=weapon==='smg'?.34:weapon==='shotgun'?.68:.52;
+ const width=weapon==='shotgun'?.17:heavy?.16:.13;
+ const receiver=new THREE.Mesh(new THREE.BoxGeometry(width,.11,length),dark);gun.add(receiver);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(weapon==='shotgun'?.045:.027,weapon==='shotgun'?.045:.027,weapon==='shotgun'?.34:.24,12),metal);
+ barrel.rotation.x=Math.PI/2;barrel.position.set(0,.005,-length*.5-.12);gun.add(barrel);
+ const stock=new THREE.Mesh(new THREE.BoxGeometry(.11,.12,weapon==='smg'?.10:.17),dark);stock.position.z=length*.48;gun.add(stock);
+ const magazine=new THREE.Mesh(new THREE.BoxGeometry(.075,weapon==='shotgun'?.19:.16,.10),accent);
+ magazine.position.set(0,-.12,-.015);magazine.rotation.x=-.12;gun.add(magazine);
+ if(weapon==='shotgun'){
+  const pump=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.19),accent);pump.position.set(0,-.055,-.19);gun.add(pump);
+ }else if(weapon==='smg'){
+  const sight=new THREE.Mesh(new THREE.BoxGeometry(.07,.045,.07),metal);sight.position.set(0,.075,-.02);gun.add(sight);
+ }
 }
 function updateSquad(){
  let n=squad.length;
@@ -310,9 +326,9 @@ document.querySelectorAll('[data-unit]').forEach(btn=>btn.onclick=()=>{let c=btn
 document.querySelector('#unlockHeavy').onclick=()=>{if(saveData.unlocked.includes('heavy'))return;if(saveData.wallet<150){document.querySelector('#classInfo').textContent='Не хватает монет. Собирай монеты за зомби.';return}saveData.wallet-=150;saveData.unlocked.push('heavy');saveProgress();updateCollection();document.querySelector('#classInfo').textContent='Тяжёлый боец открыт! Теперь его можно выбрать.'};
 document.querySelector('#openChest').onclick=()=>{if(saveData.wallet<50){document.querySelector('#classInfo').textContent='Для сундука нужно 50 монет.';return}saveData.wallet-=50;let reward=saveData.unlocked.includes('medic')?['coins','coins','heavy']:['medic','coins','coins'];let item=reward[Math.floor(Math.random()*reward.length)];if(item==='coins'){saveData.wallet+=35;document.querySelector('#classInfo').textContent='В сундуке: 35 бонусных монет!'}else if(!saveData.unlocked.includes(item)){saveData.unlocked.push(item);document.querySelector('#classInfo').textContent=item==='medic'?'В сундуке: редкий Медик открыт!':'В сундуке: эпический Тяжёлый открыт!'}else{saveData.wallet+=50;document.querySelector('#classInfo').textContent='Повторная карточка обменена на 50 монет.'}saveProgress();updateCollection()};
 updateCollection();
-document.querySelectorAll('[data-weapon]').forEach(btn=>btn.onclick=()=>{selectedWeapon=btn.dataset.weapon;document.querySelectorAll('[data-weapon]').forEach(b=>b.classList.toggle('active',b===btn))});
+document.querySelectorAll('[data-weapon]').forEach(btn=>btn.onclick=()=>{selectedWeapon=btn.dataset.weapon;document.querySelectorAll('[data-weapon]').forEach(b=>b.classList.toggle('active',b===btn));squad.forEach(s=>equipSoldierWeapon(s,selectedWeapon))});
 
-document.querySelector('#start').onclick=()=>{overlay.style.display='none';document.querySelector('#start').textContent='НАЧАТЬ ЗАБЕГ';document.querySelector('#menuDesc').textContent='Стартуй один. Выбирай ворота ×2 и ×3, чтобы быстро увеличить отряд.';run=true;reset()};applyMenuChoices();
+document.querySelector('#start').onclick=()=>{overlay.style.display='none';document.querySelector('#start').textContent='НАЧАТЬ ЗАБЕГ';document.querySelector('#menuDesc').textContent='Стартуй один. Выбирай ворота ×2 и ×3, чтобы быстро увеличить отряд.';run=true;reset();squad.forEach(s=>equipSoldierWeapon(s,selectedWeapon))};applyMenuChoices();
 document.querySelector('#upgrade').onclick=()=>{if(coins>=25*level){coins-=25*level;damage++;level++;refresh()}};
 document.querySelector('#recruit').onclick=()=>{if(coins>=40*level){coins-=40*level;for(let i=0;i<3;i++)soldier(0);count+=3;updateSquad();refresh()}};
 let clock=new THREE.Clock();
@@ -337,7 +353,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
     if(g.kind==='weapon'){
      const tier={rifle:1,smg:2,shotgun:3},weaponNames={rifle:'ВИНТОВКА',smg:'ПП',shotgun:'ДРОБОВИК'};
      const upgraded=tier[g.val]>tier[selectedWeapon];
-     if(upgraded)selectedWeapon=g.val;
+     if(upgraded){selectedWeapon=g.val;squad.forEach(s=>equipSoldierWeapon(s,selectedWeapon));}
      document.querySelectorAll('[data-weapon]').forEach(btn=>btn.classList.toggle('active',btn.dataset.weapon===selectedWeapon));
      rewardText='ОРУЖИЕ: '+weaponNames[selectedWeapon]+(upgraded?' · УЛУЧШЕНО':' · УЖЕ ЛУЧШЕ');
     }else if(g.kind==='plus'){for(let i=0;i<g.val;i++)soldier(0);count+=g.val}
