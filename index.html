@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.30</title>
+<title>BERLIN HORDE — Prototype 1.31</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -30,7 +30,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.30</span></div><button id="pauseBtn" aria-label="Пауза">Ⅱ</button><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="combobadge">🔥 COMBO ×3</div><div id="bossbar"><div id="bossfill"></div></div><div id="bosslabel">БОСС · 100%</div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.31</span></div><button id="pauseBtn" aria-label="Пауза">Ⅱ</button><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="combobadge">🔥 COMBO ×3</div><div id="bossbar"><div id="bossfill"></div></div><div id="bosslabel">БОСС · 100%</div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="pauseScreen" style="display:none;position:fixed;inset:0;z-index:5;background:#050a12d9;align-items:center;justify-content:center;padding:24px;text-align:center"><div class="panel"><h1>ПАУЗА</h1><p>Забег приостановлен.</p><button class="start" id="resumeBtn">ПРОДОЛЖИТЬ</button></div></div><div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -40,14 +40,14 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" data-weapon="smg">⚡<small>ПП</small><small>Скорострельность</small></button>
 <button class="choice" data-weapon="shotgun">💥<small>Дробовик</small><small>Урон по группе</small></button>
 </div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.30 · исправление запуска</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.31 · исправление запуска</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb7ca);scene.fog=new THREE.Fog(0x9bb7ca,32,115);
 const camera=new THREE.PerspectiveCamera(innerHeight>innerWidth?67:58,innerWidth/innerHeight,.1,180);camera.position.set(0,8,15);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.bias=-.00025;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdceeff,0x34404b,2));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x34404b,2));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;sun.shadow.bias=-.00025;scene.add(sun);
 const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(34,180),mat(0x52644d));floor.rotation.x=-Math.PI/2;floor.position.z=-65;floor.receiveShadow=true;scene.add(floor);
 for(let x of [-7,7]){let edge=new THREE.Mesh(new THREE.BoxGeometry(.25,.2,180),mat(0x293a30));edge.position.set(x,.05,-65);scene.add(edge)}
