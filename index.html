@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.6</title>
+<title>BERLIN HORDE — Prototype 1.7</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -34,7 +34,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.6</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.7</span></div><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Проводи пальцем влево и вправо</div><div id="bottom"><div id="help">Собирай бойцов, стреляй по орде и побеждай боссов.</div><div style="display:flex;gap:8px"><button id="upgrade">УРОН · 25</button><button id="recruit">ОТРЯД · 40</button></div></div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">3D Zombie Warfare. Охотники преследуют отряд, танки выдерживают больше попаданий, боссы становятся сильнее.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -45,9 +45,10 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" data-class="heavy">💪<small>Тяжёлый</small><small>Эпический</small></button>
 </div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ОРУЖИЕ</div>
-<div class="menugrid">
-<button class="choice active" data-weapon="rifle">🔫 ВИНТОВКА</button>
-<button class="choice" data-weapon="smg">⚡ ПП</button>
+<div class="menugrid three">
+<button class="choice active" data-weapon="rifle">🔫<small>Винтовка</small><small>Баланс</small></button>
+<button class="choice" data-weapon="smg">⚡<small>ПП</small><small>Скорострельность</small></button>
+<button class="choice" data-weapon="shotgun">💥<small>Дробовик</small><small>Урон по группе</small></button>
 </div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">КОЛЛЕКЦИЯ БОЙЦОВ</div>
 <div class="menugrid three">
@@ -60,7 +61,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" id="openChest">🎁 СУНДУК · 50</button>
 </div>
 <div id="classInfo" class="small">Штурмовик · обычный · сбалансированный урон и скорость.</div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.6 · Zombie Warfare: охотники, танки и усиленные боссы</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.7 · дробовик, массовый урон и улучшенная боевая система</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -170,7 +171,7 @@ function zombie(x,z,boss=false){
 }
 function wave(){let n=5+level*2;for(let i=0;i<n;i++)zombie((Math.random()-.5)*5,-20-Math.random()*20);
  if(level%3===0){zombie(0,-39,true);document.querySelector('#hint').textContent='БОСС ВПЕРЕДИ — СОСРЕДОТОЧЬ ОГОНЬ!'}
- else document.querySelector('#hint').textContent='НОВАЯ ОРДА: охотники преследуют отряд, танки почти неостановимы!'}
+ else document.querySelector('#hint').textContent='НОВАЯ ОРДА: дробовик поражает сразу нескольких врагов!'}
 
 function addBurst(pos,color=0xff6a45,power=1,amount=9){
  for(let i=0;i<amount;i++){
@@ -238,7 +239,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
   if(e.mesh.position.z>4){e.dead=true;scene.remove(e.mesh);let hit=e.boss?42:e.type==='tank'?26:e.type==='brute'?20:e.type==='hunter'?15:e.type==='runner'?8:12;baseHP=Math.max(0,baseHP-hit);breaches++;addBurst(new THREE.Vector3(0,.35,4),0xff514d,.8,10);updateBase();if(baseHP<=0){end();return}refresh()}
  });
  // Squad fires visible projectiles at the nearest enemy.
- if(performance.now()-fireAt>(selectedWeapon==='smg'?280:520)*(selectedClass==='heavy'?1.45:1)/Math.max(1,damage)){fireAt=performance.now();let alive=enemies.filter(e=>!e.dead&&!e.dying);if(alive.length&&squad.length){let e=alive[0];let shooter=squad[Math.floor(Math.random()*squad.length)];shooter.userData.recoil=1;let origin=new THREE.Vector3(shooter.position.x,1.05,shooter.position.z-.65);addBullet(origin,e.mesh.position.clone().add(new THREE.Vector3(0,1,0)));let classDamage=selectedClass==='heavy'?2:selectedClass==='medic'?.8:1;let weaponDamage=selectedWeapon==='smg'?.75:1.15;e.hp-=damage*classDamage*weaponDamage;if(e.hp<=0&&!e.dying){e.dying=true;e.deathTime=e.boss?.72:.48;let p=e.mesh.position.clone();p.y+=.9;addBurst(p,e.boss?0xffb52e:0xd94a3f,e.boss?2.2:1.15,e.boss?24:13);coins+=e.boss?60:5;saveData.wallet+=e.boss?60:5;refresh();updateCollection()}}}
+ if(performance.now()-fireAt>(selectedWeapon==='smg'?280:selectedWeapon==='shotgun'?850:520)*(selectedClass==='heavy'?1.45:1)/Math.max(1,damage)){fireAt=performance.now();let alive=enemies.filter(e=>!e.dead&&!e.dying);if(alive.length&&squad.length){let e=alive[0];let shooter=squad[Math.floor(Math.random()*squad.length)];shooter.userData.recoil=1;let origin=new THREE.Vector3(shooter.position.x,1.05,shooter.position.z-.65);addBullet(origin,e.mesh.position.clone().add(new THREE.Vector3(0,1,0)));if(selectedWeapon==='shotgun'){for(let k=0;k<4;k++){let spread=e.mesh.position.clone().add(new THREE.Vector3((Math.random()-.5)*2.8,.7,(Math.random()-.5)*3));addBullet(origin.clone(),spread)}}let classDamage=selectedClass==='heavy'?2:selectedClass==='medic'?.8:1;let weaponDamage=selectedWeapon==='smg'?.75:selectedWeapon==='shotgun'?2.15:1.15;let targets=selectedWeapon==='shotgun'?alive.filter(v=>Math.abs(v.mesh.position.x-e.mesh.position.x)<2.15&&Math.abs(v.mesh.position.z-e.mesh.position.z)<7):[e];targets.forEach(v=>{v.hp-=damage*classDamage*weaponDamage;if(v.hp<=0&&!v.dying){v.dying=true;v.deathTime=v.boss?.72:.48;let p=v.mesh.position.clone();p.y+=.9;addBurst(p,v.boss?0xffb52e:0xd94a3f,v.boss?2.2:1.15,v.boss?24:13);coins+=v.boss?60:5;saveData.wallet+=v.boss?60:5;refresh();updateCollection()}})}}
  for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];if(!b.target||!b.target.parent){scene.remove(b.mesh);bullets.splice(i,1);continue}let dir=b.target.clone().sub(b.mesh.position);let dist=dir.length();if(dist<.35){addBurst(b.mesh.position,0xffc45a,.55,6);scene.remove(b.mesh);bullets.splice(i,1)}else b.mesh.position.add(dir.normalize().multiplyScalar(dt*23))}
  for(let i=effects.length-1;i>=0;i--){let fx=effects[i];fx.life-=dt;fx.mesh.position.addScaledVector(fx.vel,dt);fx.vel.y-=dt*5;if(fx.ring){let s=1+dt*7;fx.mesh.scale.multiplyScalar(s)}else{fx.mesh.material.opacity=Math.max(0,fx.life/fx.max)}if(fx.life<=0){scene.remove(fx.mesh);fx.mesh.geometry.dispose();fx.mesh.material.dispose();effects.splice(i,1)}}
  if(enemies.filter(e=>!e.dead&&!e.dying).length===0&&performance.now()-lastSpawn>1300){lastSpawn=performance.now();wave()}
