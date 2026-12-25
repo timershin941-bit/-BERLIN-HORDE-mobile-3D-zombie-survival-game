@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BERLIN HORDE — Prototype 1.26</title>
+<title>BERLIN HORDE — Prototype 1.27</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d14;font-family:Arial,sans-serif;color:#fff;touch-action:none}
 #game{position:fixed;inset:0}canvas{display:block}
@@ -30,7 +30,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 </style>
 </head>
 <body><div id="game"></div>
-<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.26</span></div><button id="pauseBtn" aria-label="Пауза">Ⅱ</button><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="combobadge">🔥 COMBO ×3</div><div id="bossbar"><div id="bossfill"></div></div><div id="bosslabel">БОСС · 100%</div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
+<div id="hud"><div class="top"><div class="pill" id="title">BERLIN HORDE <span style="color:#9eafc4">/ 1.27</span></div><button id="pauseBtn" aria-label="Пауза">Ⅱ</button><div class="pill" id="stats">ОТРЯД: 3<br>МОНЕТЫ: 0<br>УРОВЕНЬ: 1</div></div><div id="hint">Выбирай одни из двух ворот на каждом участке дороги</div><div id="combobadge">🔥 COMBO ×3</div><div id="bossbar"><div id="bossfill"></div></div><div id="bosslabel">БОСС · 100%</div></div><div id="basebar"><div id="basefill"></div></div><div id="baselabel">БАЗА: 100%</div>
 <div id="pauseScreen" style="display:none;position:fixed;inset:0;z-index:5;background:#050a12d9;align-items:center;justify-content:center;padding:24px;text-align:center"><div class="panel"><h1>ПАУЗА</h1><p>Забег приостановлен.</p><button class="start" id="resumeBtn">ПРОДОЛЖИТЬ</button></div></div><div id="overlay"><div class="panel"><h1>BERLIN HORDE</h1><p id="menuDesc">Начинай одним бойцом, собирай подкрепление через множители и переживи орду.</p>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800">ВЫБЕРИ КАРТУ</div><div class="menugrid"><button class="choice active" data-map="forest">🌲 ЛЕС</button><button class="choice" data-map="city">🏚 ГОРОД</button></div>
 <div style="text-align:left;font-size:12px;color:#aebfd1;font-weight:800;margin-top:8px">ЦВЕТ ОТРЯДА</div><div class="menugrid"><button class="choice active" data-skin="blue">🔵 СИНИЙ</button><button class="choice" data-skin="red">🔴 КРАСНЫЙ</button></div>
@@ -40,7 +40,7 @@ button.start{background:#ff454b;color:#fff;border:0;border-radius:14px;padding:1
 <button class="choice" data-weapon="smg">⚡<small>ПП</small><small>Скорострельность</small></button>
 <button class="choice" data-weapon="shotgun">💥<small>Дробовик</small><small>Урон по группе</small></button>
 </div>
-<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.26 · пауза и редкие ворота</p></div></div>
+<div id="saveInfo" class="small">Рекорд: уровень 1 · Монеты: 0</div><button class="start" id="start">НАЧАТЬ ЗАБЕГ</button><p class="small">Прототип 1.27 · замедленные зомби</p></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.querySelector('#game'), stats=document.querySelector('#stats'), overlay=document.querySelector('#overlay');
@@ -153,7 +153,7 @@ function makeText(t,color){let c=document.createElement('canvas');c.width=256;c.
 function zombie(x,z,boss=false,forcedType=null){
  let roll=Math.random(),type=boss?'boss':(forcedType||(roll<.24?'runner':roll<.46?'hunter':roll<.68?'brute':roll<.84?'tank':'walker'));
  let g=new THREE.Group();
- let palette={runner:{skin:0xa2b77a,cloth:0x493d32,accent:0xb8c56d,hp:2+level,speed:11.4},hunter:{skin:0x9bba9b,cloth:0x273b4b,accent:0x42a6a0,hp:5+level,speed:9.6},walker:{skin:0x8ca36d,cloth:0x3e5140,accent:0x587a4a,hp:3+level,speed:7.8},brute:{skin:0x77865a,cloth:0x292f2b,accent:0x69745a,hp:8+level*2,speed:5.7},tank:{skin:0x7d8170,cloth:0x343b3c,accent:0x8c6b4d,hp:15+level*3,speed:4.4},boss:{skin:0xa35a4d,cloth:0x29212e,accent:0x4c2637,hp:42+level*9,speed:4.9}}[type];
+ let palette={runner:{skin:0xa2b77a,cloth:0x493d32,accent:0xb8c56d,hp:2+level,speed:8.9},hunter:{skin:0x9bba9b,cloth:0x273b4b,accent:0x42a6a0,hp:5+level,speed:7.5},walker:{skin:0x8ca36d,cloth:0x3e5140,accent:0x587a4a,hp:3+level,speed:6.1},brute:{skin:0x77865a,cloth:0x292f2b,accent:0x69745a,hp:8+level*2,speed:4.5},tank:{skin:0x7d8170,cloth:0x343b3c,accent:0x8c6b4d,hp:15+level*3,speed:3.5},boss:{skin:0xa35a4d,cloth:0x29212e,accent:0x4c2637,hp:42+level*9,speed:3.9}}[type];
  let scale=type==='boss'?1.9:type==='brute'?1.32:type==='runner'?.82:1;g.scale.setScalar(scale);
  let green=mat(palette.accent),torn=mat(palette.cloth),skin=mat(palette.skin),dark=mat(0x25231f);
  function oval(parent,color,pos,size){let m=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),color);m.position.set(...pos);m.scale.set(...size);m.castShadow=true;parent.add(m);return m}
@@ -360,7 +360,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
   }
   e.mesh.position.z+=dt*e.speed;
   // Hunters actively track the player's lane; tanks hold a heavy, steady advance.
-  if(e.type==='hunter'){let chase=THREE.MathUtils.clamp(targetX-e.mesh.position.x,-1,1);e.mesh.position.x+=chase*dt*2.7}else if(e.type==='tank'){e.mesh.position.x+=Math.sin(worldZ*.35+e.phase)*dt*.22}
+  if(e.type==='hunter'){let chase=THREE.MathUtils.clamp(targetX-e.mesh.position.x,-1,1);e.mesh.position.x+=chase*dt*2.2}else if(e.type==='tank'){e.mesh.position.x+=Math.sin(worldZ*.35+e.phase)*dt*.22}
   let stride=Math.sin(worldZ*(e.type==='runner'?4.4:e.type==='hunter'?4.9:2.8)+e.phase);
   e.mesh.position.y=Math.sin(worldZ*2+e.phase)*.045;
   e.mesh.rotation.y=Math.sin(worldZ*.8+e.phase)*.1;
